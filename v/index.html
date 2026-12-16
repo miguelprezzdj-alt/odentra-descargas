@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f3f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1a20" media="(prefers-color-scheme: dark)">
+<title>Verificar receta · ODENTRA</title>
+<link rel="icon" href="icono.png">
+<style>
+  :root {
+    --bg:#f3f6f8; --card:#ffffff; --ink:#18303c; --muted:#5f7580; --line:#e1e8ec; --soft:#f6f9fa;
+    --brand:#155b79; --brand-ink:#ffffff;
+    --ok:#1b7a4d; --ok-soft:#e7f4ed; --ok-line:#b9dfca;
+    --bad:#b23a32; --bad-soft:#fbecea; --bad-line:#efc2bd;
+    --warn:#8d5c00; --warn-soft:#fdf3df; --warn-line:#f0d9a6;
+    --shadow:0 1px 2px rgba(16,40,52,.06), 0 8px 24px rgba(16,40,52,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#0f1a20; --card:#16242c; --ink:#e6eef2; --muted:#93a8b2; --line:#24363f; --soft:#1a2b34;
+      --brand:#3c9bc2; --brand-ink:#04141b;
+      --ok:#4cc68a; --ok-soft:#12302a; --ok-line:#215643;
+      --bad:#f0857c; --bad-soft:#3a1d1b; --bad-line:#6a2f2a;
+      --warn:#f2c066; --warn-soft:#352a12; --warn-line:#5e4a1d;
+      --shadow:none;
+    }
+    .logo-light { display:none; } .logo-dark { display:inline; }
+  }
+  .logo-dark { display:none; }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--bg); color:var(--ink); line-height:1.45;
+         font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; }
+  header { padding:calc(16px + env(safe-area-inset-top)) 20px 6px; display:flex; align-items:center;
+           justify-content:space-between; max-width:600px; margin:0 auto; }
+  header img { height:26px; }
+  header .tag { font-size:12px; color:var(--muted); letter-spacing:.06em; text-transform:uppercase; }
+  main { max-width:600px; margin:0 auto; padding:10px 16px calc(28px + env(safe-area-inset-bottom)); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow);
+          overflow:hidden; }
+  .card + .card { margin-top:14px; }
+
+  .status { padding:26px 22px 22px; text-align:center; border-bottom:1px solid var(--line); }
+  .badge { width:68px; height:68px; margin:0 auto 12px; border-radius:50%; display:grid; place-items:center; }
+  .badge svg { width:34px; height:34px; }
+  .status h1 { margin:0 0 6px; font-size:23px; letter-spacing:-.01em; }
+  .status p { margin:0 auto; max-width:420px; color:var(--muted); font-size:15px; }
+  .status.ok { background:var(--ok-soft); border-color:var(--ok-line); }
+  .status.ok .badge { background:var(--ok); color:var(--card); } .status.ok h1 { color:var(--ok); }
+  .status.bad { background:var(--bad-soft); border-color:var(--bad-line); }
+  .status.bad .badge { background:var(--bad); color:var(--card); } .status.bad h1 { color:var(--bad); }
+  .status.warn { background:var(--warn-soft); border-color:var(--warn-line); }
+  .status.warn .badge { background:var(--warn); color:var(--card); } .status.warn h1 { color:var(--warn); }
+  .status.loading .badge { background:var(--soft); color:var(--muted); }
+  .spin { animation:spin 1s linear infinite; } @keyframes spin { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation:none; } }
+  .checked-at { margin-top:10px; font-size:12.5px; color:var(--muted); }
+
+  section { padding:16px 22px 6px; }
+  section + section { border-top:1px solid var(--line); }
+  section h2 { margin:0 0 4px; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+               color:var(--muted); }
+  dl { margin:0; }
+  dl > div { display:flex; justify-content:space-between; gap:16px; padding:11px 0; border-bottom:1px solid var(--line); }
+  dl > div:last-child { border-bottom:0; }
+  dt { color:var(--muted); font-size:14px; flex:0 0 auto; }
+  dd { margin:0; font-weight:600; font-size:15.5px; text-align:right; word-break:break-word; }
+  .mono { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:14.5px; letter-spacing:.02em; }
+  .age { display:inline-block; margin-left:6px; font-size:12px; font-weight:600; color:var(--muted); }
+  .age.old { color:var(--warn); }
+
+  .compare { margin:4px 22px 18px; padding:12px 14px; background:var(--soft); border-radius:12px; font-size:13.5px;
+             color:var(--muted); }
+  .compare b { color:var(--ink); }
+  .actions { padding:0 22px 22px; display:grid; gap:10px; }
+  .btn { display:flex; align-items:center; justify-content:center; gap:8px; min-height:50px; padding:12px 16px;
+         border-radius:13px; font-weight:650; font-size:16px; text-decoration:none; border:0; cursor:pointer;
+         background:var(--brand); color:var(--brand-ink); font-family:inherit; }
+  .btn.secondary { background:transparent; color:var(--brand); border:1.5px solid var(--line); }
+  .btn svg { width:20px; height:20px; flex:0 0 auto; }
+
+  .how { padding:20px 22px 8px; }
+  .how h2 { margin:0 0 12px; font-size:17px; letter-spacing:0; text-transform:none; color:var(--ink); }
+  .how ol { margin:0; padding:0; list-style:none; counter-reset:step; }
+  .how li { counter-increment:step; display:flex; gap:12px; padding:0 0 14px; font-size:14.5px; color:var(--muted); }
+  .how li::before { content:counter(step); flex:0 0 26px; height:26px; border-radius:50%; background:var(--soft);
+                    color:var(--brand); font-weight:700; font-size:13px; display:grid; place-items:center; }
+  .how li b { color:var(--ink); }
+
+  footer { max-width:600px; margin:0 auto; padding:4px 20px 30px; font-size:12.5px; color:var(--muted); text-align:center; }
+  footer p { margin:0 0 8px; }
+  footer a { color:var(--brand); text-decoration:none; font-weight:600; }
+  [hidden] { display:none !important; }
+  @media print { body { background:#fff; } .actions, footer a { display:none; } .card { box-shadow:none; } }
+</style>
+</head>
+<body>
+<header>
+  <img class="logo-light" src="logo.png" alt="ODENTRA">
+  <img class="logo-dark" src="logo-blanco.png" alt="ODENTRA">
+  <span class="tag">Verificación de receta</span>
+</header>
+
+<main>
+  <div class="card" id="result">
+    <div id="status" class="status loading" role="status" aria-live="polite">
+      <div class="badge" id="badge" aria-hidden="true"></div>
+      <h1 id="title">Verificando receta…</h1>
+      <p id="detail">Comprobando la firma digital del consultorio.</p>
+      <div class="checked-at" id="checkedAt" hidden></div>
+    </div>
+    <section id="issuer" hidden><h2>Quién la emitió</h2><dl id="issuerList"></dl></section>
+    <section id="prescription" hidden><h2>Receta</h2><dl id="rxList"></dl></section>
+    <div class="compare" id="compare" hidden>
+      <b>Compare con el papel:</b> el folio, el nombre del paciente y el medicamento deben ser los mismos que en la receta
+      impresa. Si algo no coincide, no la surta y contacte al consultorio.
+    </div>
+    <div class="actions" id="actions" hidden></div>
+  </div>
+
+  <div class="card how" id="how" hidden>
+    <h2>¿Cómo funciona?</h2>
+    <ol>
+      <li><span>El consultorio emite la receta con <b>ODENTRA</b>, que la firma digitalmente con una llave que solo existe en su computadora.</span></li>
+      <li><span>La farmacia <b>escanea el código QR</b> impreso en la receta con la cámara del teléfono.</span></li>
+      <li><span>Esta página comprueba la firma: si alguien cambió el paciente, el medicamento o la fecha, aparece como <b>no válida</b>.</span></li>
+    </ol>
+  </div>
+</main>
+
+<footer>
+  <p>La verificación se hace en este teléfono: los datos de la receta viajan dentro del código QR y no se envían ni se
+    guardan en ningún servidor.</p>
+  <p>Esta página confirma el origen y la integridad de la receta; no sustituye la firma autógrafa ni el criterio
+    del farmacéutico.</p>
+  <p><a href="https://github.com/miguelprezzdj-alt/odentra-descargas/releases/latest" rel="noopener">ODENTRA · expediente clínico dental</a></p>
+</footer>
+
+<script>
+"use strict";
+const MONTHS = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const ICONS = {
+  ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  bad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
+  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6.5v7"/><path d="M12 17.5h.01"/></svg>',
+  loading: '<svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/></svg>',
+};
+const WHATSAPP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3c-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
+
+const $ = id => document.getElementById(id);
+
+function b64urlToBytes(text) {
+  const b64 = text.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((text.length + 3) % 4);
+  return Uint8Array.from(atob(b64), ch => ch.charCodeAt(0));
+}
+
+function setStatus(kind, title, detail) {
+  $("status").className = "status " + kind;
+  $("badge").innerHTML = ICONS[kind];
+  $("title").textContent = title;
+  $("detail").textContent = detail;
+  if (kind !== "loading") {
+    const now = new Date();
+    $("checkedAt").textContent = `Revisado el ${now.getDate()} de ${MONTHS[now.getMonth()]} de ${now.getFullYear()}, ` +
+      now.toLocaleTimeString("es-MX", {hour: "2-digit", minute: "2-digit"});
+    $("checkedAt").hidden = false;
+  }
+  document.title = (kind === "ok" ? "✓ " : kind === "bad" ? "✗ " : "") + title + " · ODENTRA";
+}
+
+function fillList(listId, sectionId, rows) {
+  const dl = $(listId);
+  dl.replaceChildren();
+  for (const [label, value, extra] of rows) {
+    if (!value) continue;
+    const row = document.createElement("div");
+    const dt = document.createElement("dt"); dt.textContent = label;
+    const dd = document.createElement("dd"); dd.textContent = value;
+    if (extra && extra.mono) dd.classList.add("mono");
+    if (extra && extra.age) {
+      const age = document.createElement("span");
+      age.className = "age" + (extra.age.old ? " old" : "");
+      age.textContent = extra.age.text;
+      dd.append(age);
+    }
+    row.append(dt, dd); dl.append(row);
+  }
+  $(sectionId).hidden = !dl.children.length;
+}
+
+function parseDay(yyyymmdd) {
+  const m = /^(\d{4})(\d{2})(\d{2})$/.exec(yyyymmdd || "");
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+}
+
+function dayText(date, raw) {
+  return date ? `${date.getDate()} de ${MONTHS[date.getMonth()]} de ${date.getFullYear()}` : raw;
+}
+
+function ageOf(date) {
+  if (!date) return null;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const days = Math.round((today - date) / 86400000);
+  if (days < 0) return {text: "(fecha futura)", old: true};
+  if (days === 0) return {text: "(hoy)", old: false};
+  if (days === 1) return {text: "(ayer)", old: false};
+  return {text: `(hace ${days} días)`, old: days > 30};
+}
+
+function rxRows(folio, day, patient, rx) {
+  const date = parseDay(day);
+  return [["Folio", folio, {mono: true}], ["Fecha", dayText(date, day), {age: ageOf(date)}],
+          ["Paciente", patient], ["Medicamento", rx]];
+}
+
+function showHow() { $("how").hidden = false; }
+
+function addActions(doctor, folio) {
+  const box = $("actions");
+  box.replaceChildren();
+  if (doctor && doctor.telefono) {
+    const digits = doctor.telefono.replace(/\D/g, "");
+    const link = document.createElement("a");
+    link.className = "btn";
+    link.href = "https://wa.me/" + (digits.length === 10 ? "52" + digits : digits) + "?text=" +
+      encodeURIComponent(`Hola, consulto sobre la receta con folio ${folio}.`);
+    link.rel = "noopener";
+    link.innerHTML = WHATSAPP + "<span>Contactar al consultorio</span>";
+    box.append(link);
+    const call = document.createElement("a");
+    call.className = "btn secondary";
+    call.href = "tel:" + digits;
+    call.textContent = "Llamar al " + doctor.telefono;
+    box.append(call);
+  }
+  box.hidden = !box.children.length;
+}
+
+async function main() {
+  setStatus("loading", "Verificando receta…", "Comprobando la firma digital del consultorio.");
+  const fragment = location.hash.slice(1);
+  const dot = fragment.lastIndexOf(".");
+  if (!fragment || dot < 1) {
+    setStatus("warn", "Escanee el código QR de la receta", "Esta página verifica recetas emitidas con ODENTRA. Ábrala escaneando el código QR impreso en la receta.");
+    $("checkedAt").hidden = true;
+    showHow();
+    return;
+  }
+  let payloadBytes, signature, fields;
+  try {
+    payloadBytes = b64urlToBytes(fragment.slice(0, dot));
+    signature = b64urlToBytes(fragment.slice(dot + 1));
+    fields = new TextDecoder("utf-8", {fatal: true}).decode(payloadBytes).split("|");
+  } catch (e) {
+    setStatus("bad", "Código no válido", "El código QR está incompleto o fue alterado. Vuelva a escanearlo o contacte al consultorio.");
+    showHow();
+    return;
+  }
+  // Formato 1: versión | llave | folio | fecha AAAAMMDD | paciente | medicamento
+  const [version, keyId, folio, day, patient, rx] = fields;
+  if (version !== "1" || fields.length !== 6) {
+    setStatus("bad", "Código no válido", "Este código no corresponde a una receta de ODENTRA.");
+    showHow();
+    return;
+  }
+  const rows = rxRows(folio, day, patient, rx);
+  let registry;
+  try {
+    const answer = await fetch("llaves.json", {cache: "no-store"});
+    if (!answer.ok) throw new Error(answer.status);
+    registry = await answer.json();
+  } catch (e) {
+    setStatus("warn", "Sin conexión", "No se pudo consultar la lista de consultorios. Revise la conexión a internet y vuelva a intentarlo.");
+    return;
+  }
+  const doctor = Object.prototype.hasOwnProperty.call(registry, keyId) ? registry[keyId] : null;
+  if (!doctor) {
+    setStatus("bad", "Consultorio no registrado", "La receta no fue firmada por un consultorio registrado en ODENTRA. Confirme directamente con quien la expidió.");
+    fillList("rxList", "prescription", rows);
+    return;
+  }
+  let valid;
+  try {
+    const key = await crypto.subtle.importKey("raw", b64urlToBytes(doctor.publica), {name: "Ed25519"}, false, ["verify"]);
+    valid = await crypto.subtle.verify({name: "Ed25519"}, key, signature, payloadBytes);
+  } catch (e) {
+    setStatus("warn", "Navegador sin soporte", "Este navegador no puede comprobar la firma. Abra el enlace en Chrome o Safari actualizados.");
+    return;
+  }
+  if (!valid) {
+    setStatus("bad", "Receta NO válida", "Los datos no coinciden con la firma del consultorio: la receta pudo ser alterada o falsificada. No la surta.");
+    fillList("rxList", "prescription", rows);
+    addActions(doctor, folio);
+    return;
+  }
+  setStatus("ok", "Receta auténtica", "Emitida por el consultorio registrado y sin modificaciones.");
+  fillList("issuerList", "issuer", [["Profesional", doctor.nombre], ["Cédula profesional", doctor.cedula, {mono: true}],
+                                    ["Consultorio", doctor.consultorio], ["Domicilio", doctor.domicilio]]);
+  fillList("rxList", "prescription", rows);
+  $("compare").hidden = false;
+  addActions(doctor, folio);
+}
+window.addEventListener("hashchange", main);
+main();
+</script>
+</body>
+</html>
