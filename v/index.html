@@ -260,9 +260,9 @@ async function main() {
     showHow();
     return;
   }
-  // Formato 1: versión | llave | folio | fecha AAAAMMDD | paciente | medicamento
-  const [version, keyId, folio, day, patient, rx] = fields;
-  if (version !== "1" || fields.length !== 6) {
+  // Formato 1: versión | llave | folio | fecha AAAAMMDD | paciente | medicamento [| pasante]
+  const [version, keyId, folio, day, patient, rx, intern] = fields;
+  if (version !== "1" || (fields.length !== 6 && fields.length !== 7)) {
     setStatus("bad", "Código no válido", "Este código no corresponde a una receta de ODENTRA.");
     showHow();
     return;
@@ -297,8 +297,12 @@ async function main() {
     addActions(doctor, folio);
     return;
   }
-  setStatus("ok", "Receta auténtica", "Emitida por el consultorio registrado y sin modificaciones.");
-  fillList("issuerList", "issuer", [["Profesional", doctor.nombre], ["Cédula profesional", doctor.cedula, {mono: true}],
+  setStatus("ok", "Receta auténtica", intern
+    ? "Emitida por un pasante del consultorio registrado, con el visto bueno de su responsable, y sin modificaciones."
+    : "Emitida por el consultorio registrado y sin modificaciones.");
+  fillList("issuerList", "issuer", [["Pasante en servicio social", intern],
+                                    [intern ? "Responsable (Vo. Bo.)" : "Profesional", doctor.nombre],
+                                    ["Cédula profesional", doctor.cedula, {mono: true}],
                                     ["Consultorio", doctor.consultorio], ["Domicilio", doctor.domicilio]]);
   fillList("rxList", "prescription", rows);
   $("compare").hidden = false;
